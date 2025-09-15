@@ -4,6 +4,11 @@ Conftest for pytest fixtures.
 import pytest
 from typing import Generator
 
+# Register custom markers to avoid warnings
+def pytest_configure(config):
+    """Register custom markers."""
+    config.addinivalue_line("markers", "e2e: mark test as end-to-end test")
+
 import sqlalchemy
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

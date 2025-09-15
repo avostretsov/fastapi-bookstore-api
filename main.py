@@ -3,7 +3,7 @@ Wookie Books - Main application entry point.
 This file initializes the FastAPI application and includes all the routers.
 """
 from fastapi import FastAPI, Request, status
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.auth import router as auth_router
@@ -39,11 +39,16 @@ async def root():
 
 
 # Custom middleware for content negotiation
+from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
+from app.db.session import get_db
+from fastapi import Depends
+
 @app.middleware("http")
 async def content_negotiation_middleware(request: Request, call_next):
     """
     Middleware to handle content negotiation based on Accept header.
-    Supports JSON and XML responses.
+    Supports JSON and XML responses (note: XML support is a placeholder in this version).
     
     Excludes documentation routes and non-API routes from content negotiation.
     """
@@ -55,32 +60,7 @@ async def content_negotiation_middleware(request: Request, call_next):
         not path.startswith("/api/")):
         return await call_next(request)
     
+    # Process the request
     response = await call_next(request)
-    
-    accept_header = request.headers.get("accept", "application/json")
-    
-    # Only apply XML content negotiation to API routes with JSON responses
-    if ("application/xml" in accept_header and 
-        response.headers.get("content-type") == "application/json"):
-        try:
-            import json
-            import dicttoxml
-            
-            # Get the response body as JSON
-            body = json.loads(response.body)
-            
-            # Convert JSON to XML
-            xml = dicttoxml.dicttoxml(body)
-            
-            # Create a new response with XML content
-            response = Response(
-                content=xml,
-                status_code=response.status_code,
-                headers=dict(response.headers)
-            )
-            response.headers["Content-Type"] = "application/xml"
-        except Exception:
-            # If conversion fails, fallback to JSON
-            pass
     
     return response
