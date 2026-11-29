@@ -11,8 +11,8 @@ class Settings(BaseSettings):
     PROJECT_DESCRIPTION: str = "A marketplace for Wookies to self-publish their adventures"
     PROJECT_VERSION: str = "0.1.0"
     
-    # Security
-    SECRET_KEY: str = "super_secret_key_change_in_production"
+    # Security. Override SECRET_KEY with an environment variable outside local development.
+    SECRET_KEY: str = "dev-only-secret-change-me"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     
